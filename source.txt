@@ -1,0 +1,123 @@
+https://github.com/gett9650/PokemonMasterDex
+
+
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE TRAINERS (
+    trainer_id INTEGER PRIMARY KEY,
+    username TEXT,
+    home_region TEXT,
+    start_date TEXT,
+    badges_earned INTEGER DEFAULT 0,
+    battle_wins INTEGER DEFAULT 0,
+    battle_losses INTEGER DEFAULT 0
+);
+
+CREATE TABLE POKEMON_SPECIES (
+    pokedex_number INTEGER PRIMARY KEY,
+    species_name TEXT,
+    primary_type TEXT,
+    secondary_type TEXT,
+    abilities TEXT,
+    evolution_stage INTEGER,
+    origin_region TEXT
+);
+
+CREATE TABLE POKEMON_FORMS (
+    form_id INTEGER PRIMARY KEY,
+    pokedex_number INTEGER,
+    form_name TEXT,
+    form_type TEXT,
+    primary_type TEXT,
+    secondary_type TEXT,
+    FOREIGN KEY (pokedex_number)
+        REFERENCES POKEMON_SPECIES(pokedex_number)
+);
+
+CREATE TABLE OWNED_POKEMON (
+    pokemon_id INTEGER PRIMARY KEY,
+    pokedex_number INTEGER,
+    trainer_id INTEGER,
+    form_id INTEGER,
+    level INTEGER,
+    nature TEXT,
+    gender TEXT,
+    is_shiny BOOLEAN DEFAULT 0,
+    hp INTEGER,
+    attack INTEGER,
+    defense INTEGER,
+    special_attack INTEGER,
+    special_defense INTEGER,
+    speed INTEGER,
+    badges_earned INTEGER DEFAULT 0,
+    FOREIGN KEY (pokedex_number)
+        REFERENCES POKEMON_SPECIES(pokedex_number),
+    FOREIGN KEY (trainer_id)
+        REFERENCES TRAINERS(trainer_id),
+    FOREIGN KEY (form_id)
+        REFERENCES POKEMON_FORMS(form_id)
+);
+
+CREATE TABLE MOVES (
+    move_id INTEGER PRIMARY KEY,
+    move_name TEXT,
+    move_type TEXT,
+    power INTEGER,
+    accuracy INTEGER,
+    move_category TEXT
+);
+
+CREATE TABLE POKEMON_MOVES (
+    pokemon_id INTEGER NOT NULL,
+    move_slot INTEGER NOT NULL
+        CHECK (move_slot BETWEEN 1 AND 4),
+    move_id INTEGER,
+    PRIMARY KEY (pokemon_id, move_slot),
+    FOREIGN KEY (pokemon_id)
+        REFERENCES OWNED_POKEMON(pokemon_id),
+    FOREIGN KEY (move_id)
+        REFERENCES MOVES(move_id)
+);
+
+CREATE TABLE EVOLUTIONS (
+    evolution_id INTEGER PRIMARY KEY,
+    pokedex_number INTEGER,
+    pre_evolution_pokedex_number INTEGER,
+    evolved_pokedex_number INTEGER,
+    evolution_method TEXT,
+    required_level INTEGER,
+    required_item TEXT,
+    FOREIGN KEY (pokedex_number)
+        REFERENCES POKEMON_SPECIES(pokedex_number),
+    FOREIGN KEY (pre_evolution_pokedex_number)
+        REFERENCES POKEMON_SPECIES(pokedex_number),
+    FOREIGN KEY (evolved_pokedex_number)
+        REFERENCES POKEMON_SPECIES(pokedex_number)
+);
+
+CREATE TABLE BATTLES (
+    battle_id INTEGER PRIMARY KEY,
+    trainer1_id INTEGER,
+    trainer2_id INTEGER,
+    winner_id INTEGER,
+    loser_id INTEGER,
+    battle_date TEXT,
+    FOREIGN KEY (trainer1_id)
+        REFERENCES TRAINERS(trainer_id),
+    FOREIGN KEY (trainer2_id)
+        REFERENCES TRAINERS(trainer_id),
+    FOREIGN KEY (winner_id)
+        REFERENCES TRAINERS(trainer_id),
+    FOREIGN KEY (loser_id)
+        REFERENCES TRAINERS(trainer_id)
+);
+
+CREATE TABLE BATTLE_POKEMON (
+    battle_id INTEGER NOT NULL,
+    pokemon_id INTEGER NOT NULL,
+    PRIMARY KEY (battle_id, pokemon_id),
+    FOREIGN KEY (battle_id)
+        REFERENCES BATTLES(battle_id),
+    FOREIGN KEY (pokemon_id)
+        REFERENCES OWNED_POKEMON(pokemon_id)
+);
